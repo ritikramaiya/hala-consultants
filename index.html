@@ -303,11 +303,13 @@ input,select,textarea{font:inherit;font-size:16px;padding:13px 14px;border-radiu
 textarea{min-height:110px;resize:vertical}
 form .btn{justify-content:center;width:100%;margin-top:4px}
 form small{color:var(--mute);font-size:13px;text-align:center}
+.cbox{border:1.5px solid rgba(255,255,255,.18);border-radius:24px;padding:32px;background:rgba(255,255,255,.04)}
+@media(max-width:600px){.cbox{padding:22px;border-radius:20px}}
 @media(max-width:900px){.contact .wrap{grid-template-columns:1fr}}
 </style>
 <section class="pad contact" id="contact">
   <div class="wrap">
-    <div>
+    <div class="cbox">
       <p class="kicker">Contact</p>
       <h2>Need help? Let's talk.</h2>
       <p class="body">Send a WhatsApp, call, or fill in the form and we'll get back to you the same working day.</p>
