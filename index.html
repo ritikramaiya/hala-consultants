@@ -281,8 +281,7 @@ const step=t=>{const dt=Math.min(t-last,100);last=t;
   if(!paused&&!document.hidden){x+=SPEED*dt/1000;const half=T.scrollWidth/2+10;if(x>=half)x-=half;T.style.transform=`translateX(${-x}px)`}
   requestAnimationFrame(step)};
 requestAnimationFrame(step);
-V.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')paused=true});
-V.addEventListener('pointerleave',()=>{paused=false});
+
 }
 </script>
 <style>
