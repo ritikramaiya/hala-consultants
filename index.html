@@ -217,8 +217,9 @@ section.pad{padding:96px 0}
 .arrows button:hover{background:var(--green);color:#fff;border-color:var(--green)}
 .arrows svg{width:20px;height:20px}
 .viewport{overflow:hidden;margin:0 -4px;padding:4px}
-.rtrack{position:relative;display:flex;gap:20px;transition:transform .7s cubic-bezier(.65,0,.35,1);--per:4}
-.q{flex:0 0 calc((100% - (var(--per) - 1)*20px)/var(--per));background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;margin:0}
+.rtrack{position:relative;display:flex;gap:20px;width:max-content;will-change:transform;--per:4}
+.viewport{-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.q{flex:0 0 var(--cw,280px);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;margin:0}
 .q .stars{color:var(--gold);letter-spacing:2px;font-size:15px;margin-bottom:12px}
 .q p{font-size:15.5px;margin:0 0 18px;flex:1}
 .q b{display:block;font-size:15px}.q small{color:var(--mute);font-size:13px}
@@ -234,10 +235,10 @@ section.pad{padding:96px 0}
   <div class="wrap" style="display:block">
     <div class="rev-top">
       <div class="head"><p class="kicker">Client reviews</p><h2>Expert guidance for your journey</h2></div>
-      <div class="arrows"><button type="button" id="rprev" aria-label="Previous reviews"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" id="rnext" aria-label="Next reviews"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
+      
     </div>
     <div class="viewport" id="rview"><div class="rtrack" id="rtrack"></div></div>
-    <div class="rdots" id="rdots"></div>
+    
   </div>
 </section>
 <script>
@@ -253,24 +254,19 @@ const R=[
 ['A short quote from an NGO or institution client goes here.'],
 ['A short quote from a multinational client goes here.'],
 ['A short quote from a long-standing client goes here.']];
-const T=document.getElementById('rtrack'),D=document.getElementById('rdots'),V=document.getElementById('rview');
+const T=document.getElementById('rtrack'),V=document.getElementById('rview');
 T.innerHTML=R.map(([t,n,r])=>n?`<figure class="q"><div class="stars" aria-label="5 stars">★★★★★</div><p>${t}</p><b>${n}</b><small>${r}</small></figure>`:`<figure class="q ph"><span class="tag">Sample – real review to be added</span><p>${t}</p><b>Client name</b><small>Role, company</small></figure>`).join('');
-const cards=[...T.children];let page=0,timer=null;
+T.innerHTML+=T.innerHTML;
 const per=()=>parseInt(getComputedStyle(T).getPropertyValue('--per'))||1;
-const pages=()=>Math.ceil(cards.length/per());
-const go=i=>{const P=pages();page=(i+P)%P;const st=Math.min(page*per(),cards.length-per());
-  T.style.transform=`translateX(${-cards[st].offsetLeft}px)`;
-  [...D.children].forEach((d,k)=>d.setAttribute('aria-current',k===page))};
-const build=()=>{D.innerHTML=Array.from({length:pages()},(_,k)=>`<button type="button" aria-label="Reviews page ${k+1}"></button>`).join('');
-  [...D.children].forEach((d,k)=>d.onclick=()=>{go(k);restart()});go(Math.min(page,pages()-1))};
-const restart=()=>{clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)go(page+1)},4500)};
-document.getElementById('rprev').onclick=()=>{go(page-1);restart()};
-document.getElementById('rnext').onclick=()=>{go(page+1);restart()};
-V.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')clearInterval(timer)});V.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')restart()});
-let x0=null;V.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
-V.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40){go(page+(dx<0?1:-1));restart()}x0=null});
-let lastPer=per();addEventListener('resize',()=>{if(per()!==lastPer){lastPer=per();build()}else go(page)});
-build();restart();
+const size=()=>{const w=V.clientWidth-8;T.style.setProperty('--cw',((w-(per()-1)*20)/per())+'px')};
+size();addEventListener('resize',size);
+let x=0,last=performance.now(),paused=false;const SPEED=45;
+const step=t=>{const dt=Math.min(t-last,100);last=t;
+  if(!paused&&!document.hidden){x+=SPEED*dt/1000;const half=T.scrollWidth/2+10;if(x>=half)x-=half;T.style.transform=`translateX(${-x}px)`}
+  requestAnimationFrame(step)};
+requestAnimationFrame(step);
+V.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')paused=true});
+V.addEventListener('pointerleave',()=>{paused=false});
 }
 </script>
 <style>
